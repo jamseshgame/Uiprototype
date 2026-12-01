@@ -8015,7 +8015,9 @@
     border-radius: var(--panel-radius);
     overflow: hidden;
   }
-  .item-purchase-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Store tile art keeps the instrument in the top ~80% (the rest is caption room on the grid
+     tiles), so crop this wider box from the bottom, not from both ends. */
+  .item-purchase-art img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
   .item-purchase-name {
     flex-shrink: 0;
     font-family: 'Bebas Neue', sans-serif;
@@ -13459,13 +13461,13 @@ function updateStoreCatalogFromBackend(data) {
   items.sort(function(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
 
   var skins = [];
-  var guitars = [{ id: 'Original', label: 'Original', img: 'instruments/guitar.png' }];
-  var drums = [{ id: 'Original', label: 'Original', img: 'instruments/drums.png' }];
+  var guitars = [{ id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.guitar }];
+  var drums = [{ id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.drums }];
   for (var i = 0; i < items.length; i++) {
     var it = items[i];
     if (!it || !it.id) continue;
     var kind = it.kind || 'guitar';
-    var img = it.image || (kind === 'drums' ? 'instruments/drums.png' : 'instruments/guitar.png');
+    var img = skinTileArt(it.id) || it.image || (kind === 'drums' ? SKIN_ORIGINAL_ART.drums : SKIN_ORIGINAL_ART.guitar);
     skins.push({
       id: it.id, kind: kind, name: it.name || it.id, img: img,
       unlock: it.unlock || 'buy', price: it.price || 0, grantLabel: it.grantLabel
@@ -18398,14 +18400,39 @@ var VIBE_STAGES = [
   { id: 'Stadium',   label: 'Stadium',   img: 'spaces/003.jpg' },
   { id: 'Forest',    label: 'Forest',    img: 'spaces/004.jpg' }
 ];
+// Store tile art: one transparent-background render per instrument skin (the tile's own
+// --bg-surface shows behind it), made from the real in-game models
+// (jamseshquest: Tools/Blender/store_tiles/render_store_tiles.py), so each tile shows what the
+// instrument actually looks like. Keyed by the catalog FriendlyId; an id listed here wins over
+// the catalog's DisplayProperties.image, and an id that isn't listed falls back to that image.
+var SKIN_ORIGINAL_ART = {
+  guitar: 'instruments/skins/store/guitar-original.webp',
+  drums:  'instruments/skins/store/drums-original.webp'
+};
+var SKIN_TILE_ART = {
+  'iridescent-guitar':   'instruments/skins/store/guitar-iridescent.webp',
+  'Crystal':             'instruments/skins/store/guitar-crystal.webp',
+  'Crystal Green':       'instruments/skins/store/guitar-crystal-green.webp',
+  'fastfood-guitar':     'instruments/skins/store/guitar-fastfood.webp',
+  'crystal-drums':       'instruments/skins/store/drums-crystal.webp',
+  'goat-gradient-drums': 'instruments/skins/store/drums-goat-gradient.webp',
+  'iridescent-drums':    'instruments/skins/store/drums-iridescent.webp',
+  'Flower':              'instruments/skins/store/drums-flower.webp',
+  'Nautical':            'instruments/skins/store/drums-nautical.webp',
+  'Prehistoric':         'instruments/skins/store/drums-prehistoric.webp',
+  'FastFood':            'instruments/skins/store/drums-fastfood.webp'
+};
+function skinTileArt(id) {
+  return Object.prototype.hasOwnProperty.call(SKIN_TILE_ART, id) ? SKIN_TILE_ART[id] : null;
+}
 // Vibe-picker equip lists. Only the always-free 'Original' is hardcoded; every other skin is
 // appended from the PlayFab catalog by updateStoreCatalogFromBackend (by kind), and only shows
 // once owned (vibeAvailable + ownedItems). ids come straight from the catalog FriendlyIds.
 var VIBE_GUITAR_SKINS = [
-  { id: 'Original', label: 'Original', img: 'instruments/guitar.png' }
+  { id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.guitar }
 ];
 var VIBE_DRUM_SKINS = [
-  { id: 'Original', label: 'Original', img: 'instruments/drums.png' }
+  { id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.drums }
 ];
 // Highway picker is hidden until real highway art is mapped (the images below are
 // vault placeholders). Flip this to bring the section, its Vibe-tile slice and its
