@@ -12584,6 +12584,7 @@ function handleUnityMessage(msg) {
     case 'updateFriends': updateFriendsFromBackend(msg.data); break;
     case 'updateInvitableFriends': updateInvitableFriendsFromBackend(msg.data); break;
     case 'appInviteResult': onAppInviteResult(msg.data); break;
+    case 'playInviteResult': onPlayInviteResult(msg.data); break;
     case 'appInvitePanelResult':
       if (msg.data && msg.data.ok === false) {
         if (msg.data.error) console.log('[Friends] invite panel failed: ' + msg.data.error);
@@ -19304,6 +19305,85 @@ function removeCoopPlayer(idx) {
   // members otherwise) — splice it directly so the removal actually sticks.
   roster.splice(idx, 1);
   buildPlayGrid();
+}
+
+// Unity's reply to invitePlayer: playInviteResult {platformId, name, ok, error},
+// one per request. ok:true needs nothing here — the tile already reads "Invited".
+// ok:false means the invite never went out (the jam room didn't start, or the
+// presence update / Meta invite call failed): drop that friend's optimistic
+// PENDING tile, let them be invited again, and tell the host.
+// Match by platformId when both sides have one, by name otherwise (platformId
+// is '' when the web sent none). Only pending entries are ever touched.
+function _playInviteMatches(entry, pid, name) {
+  if (!entry || entry.pending !== true) return false;
+  if (pid && entry.platformId) return String(entry.platformId) === pid;
+  return !!name && entry.name === name;
+}
+
+function _dropPendingInvites(roster, pid, name, removed) {
+  if (!roster || typeof roster.splice !== 'function') return;
+  for (var i = roster.length - 1; i >= 0; i--) {
+    if (_playInviteMatches(roster[i], pid, name)) removed.push(roster.splice(i, 1)[0]);
+  }
+}
+
+function onPlayInviteResult(data) {
+  if (!data || data.ok !== false) return;
+  var pid = data.platformId ? String(data.platformId) : '';
+  var name = data.name ? String(data.name) : '';
+  console.log('[PLAYINVITE] web: playInviteResult FAILED name=' + (name || '(none)') +
+    ' platformId=' + (pid || '(none)') + (data.error ? ' error=' + data.error : ''));
+
+  // The pending tile lives wherever getCoopRoster() pointed when the invite was
+  // made: lobbyPlayers (in a bandspace), the active band's members, or
+  // mainStageRoster (pre-room, carried into lobbyPlayers by setInBandspace).
+  var removed = [];
+  if (pid || name) {
+    _dropPendingInvites(lobbyPlayers, pid, name, removed);
+    _dropPendingInvites(mainStageRoster, pid, name, removed);
+    var groups = getBandGroups() || [];
+    for (var g = 0; g < groups.length; g++) {
+      if (groups[g]) _dropPendingInvites(groups[g].members, pid, name, removed);
+    }
+  }
+
+  // The Invite People popup marks invited friends in createGroupInvited (name →
+  // platformId or true); clear the mark so their "Invite" pill comes back. The
+  // create/manage modes reuse that map for band-membership invites — not ours.
+  if (createGroupMode === 'invite' && (pid || name)) {
+    var live = getCoopRoster() || [];
+    for (var k in createGroupInvited) {
+      if (!createGroupInvited.hasOwnProperty(k)) continue;
+      var mark = createGroupInvited[k];
+      var hit = (pid && typeof mark === 'string') ? (mark === pid) : (!!name && k === name);
+      if (!hit) continue;
+      var inRoster = false;   // someone by that name is still on the stage → keep the mark
+      for (var r = 0; r < live.length; r++) {
+        if (live[r] && live[r].name === k) { inRoster = true; break; }
+      }
+      if (!inRoster) delete createGroupInvited[k];
+    }
+    var cg = document.getElementById('create-group-overlay');
+    if (cg && cg.classList.contains('active')) renderCreateGroupLists();
+  }
+
+  if (removed.length) {
+    // The member popup remembers a roster index for Remove Member; the splice
+    // above may have shifted it (or removed the very tile it is showing).
+    var mp = document.getElementById('member-popup-overlay');
+    if (mp && mp.classList.contains('active') && _memberRemoveFn === removeCoopPlayer) {
+      var now = getCoopRoster() || [];
+      var at = -1;
+      for (var m = 0; m < now.length; m++) {
+        if (now[m] === _memberPopupTarget) { at = m; break; }
+      }
+      if (at < 0) closeMemberPopup(); else _memberPopupIdx = at;
+    }
+    if (playMode !== 'solo') buildPlayGrid();
+  }
+
+  showConfirmPopup((name ? 'The invite to ' + name + ' didn’t go through.' : 'That invite didn’t go through.') +
+    ' Check you’re online and try again.', { title: 'Invite Not Sent', confirmLabel: 'OK' });
 }
 
 // Friend picker for Main Stage "+ Add Player".
