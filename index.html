@@ -8015,7 +8015,9 @@
     border-radius: var(--panel-radius);
     overflow: hidden;
   }
-  .item-purchase-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Store tile art keeps the instrument in the top ~80% (the rest is caption room on the grid
+     tiles), so crop this wider box from the bottom, not from both ends. */
+  .item-purchase-art img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
   .item-purchase-name {
     flex-shrink: 0;
     font-family: 'Bebas Neue', sans-serif;
@@ -11198,6 +11200,171 @@ input, textarea, select {
       linear-gradient(to bottom, transparent 55%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0.2) 100%);
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     BRAND BOOK v1.0 — NAV BAR KEYS + TOPBAR AVATAR / SETTINGS LAUNCHERS
+     Same raised-arcade-button recipe as the home tiles above, scaled from
+     their 10px base to 8px for these 130px keys: top bevel, darker bottom
+     lip, a base under the key, soft drop shadow. Hover lights the base and
+     pools light out from under the key; press sinks the key onto its base.
+     Everything is box-shadow + transform (no pseudo-elements, no layout
+     change), and the reach stays inside the bars' 32px padding because
+     .topbar / .navbar clip their overflow.
+     Default Hyperpop look only — cosmetic themes are left alone.
+     ══════════════════════════════════════════════════════════════════ */
+
+  /* .fx-press animates transform only; these keys also animate lip + glow.
+     The :not(#zz) pair matches .fx-press's boosted specificity. */
+  .viewport:not([class*="theme-"]) .navbar .nav-item:not(#zz9):not(#zz8),
+  .viewport:not([class*="theme-"]) .topbar-avatar-btn:not(#zz9):not(#zz8),
+  .viewport:not([class*="theme-"]) .topbar-settings-btn:not(#zz9):not(#zz8) {
+    transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.25s ease, filter 0.2s ease !important;
+  }
+
+  /* Topbar launchers — neutral raised keys (their face colour is unchanged). */
+  .viewport:not([class*="theme-"]) .topbar-avatar-btn,
+  .viewport:not([class*="theme-"]) .topbar-settings-btn {
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.30),
+      inset 0 -6px 0 rgba(0,0,0,0.22),
+      inset 0 -65px 0 rgba(0,0,0,0.10),
+      0 8px 0 rgba(255,255,255,0.15),
+      0 14px 18px rgba(0,0,0,0.45);
+  }
+
+  /* Active nav key — the page accent, raised on a darker-accent base. */
+  .viewport:not([class*="theme-"]) .navbar .nav-item.active {
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,0.35),
+      inset 0 3px 0 rgba(255,255,255,0.55),
+      inset 0 -6px 0 rgba(0,0,0,0.18),
+      inset 0 -65px 0 rgba(0,0,0,0.08),
+      0 8px 0 rgba(0,0,0,0.35),
+      0 8px 0 rgb(var(--page-glow)),
+      0 14px 18px rgba(0,0,0,0.45);
+  }
+
+  /* Hover — the base lights up and a pool of light glows out from under the
+     key, in the existing blue→cyan hover hue. `animation: none` pauses the
+     Perform attract pulse (an animated box-shadow would hide the hover). */
+  .viewport:not([class*="theme-"]) .navbar .nav-item:not(.active):hover,
+  .viewport:not([class*="theme-"]) .topbar-avatar-btn:hover,
+  .viewport:not([class*="theme-"]) .topbar-settings-btn:hover {
+    animation: none;
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,0.45),
+      inset 0 2px 0 rgba(255,255,255,0.40),
+      inset 0 -6px 0 rgba(0,0,0,0.22),
+      inset 0 -65px 0 rgba(0,0,0,0.10),
+      0 8px 0 rgb(96,190,255),
+      0 14px 24px 0 rgba(64,178,255,0.75),
+      0 8px 40px 4px rgba(64,178,255,0.35);
+  }
+  /* The active key keeps its accent face on hover/press (the generic
+     .nav-item:hover gradient would leave dark ink on blue over an accent
+     base) — like the home tiles it just lights up in its own colour. */
+  .viewport:not([class*="theme-"]) .navbar .nav-item.active:hover,
+  .viewport:not([class*="theme-"]) .navbar .nav-item.active:active {
+    background: var(--page-accent);
+  }
+  .viewport:not([class*="theme-"]) .navbar .nav-item.active:hover {
+    box-shadow:
+      inset 0 0 0 3px rgba(255,255,255,0.65),
+      inset 0 3px 0 rgba(255,255,255,0.60),
+      inset 0 -6px 0 rgba(0,0,0,0.18),
+      inset 0 -65px 0 rgba(0,0,0,0.08),
+      0 8px 0 rgba(0,0,0,0.20),
+      0 8px 0 rgb(var(--page-glow)),
+      0 14px 24px 0 rgba(var(--page-glow),0.75),
+      0 8px 40px 4px rgba(var(--page-glow),0.35);
+  }
+
+  /* Press — the key sinks onto its base. The launchers are centred with
+     translateY(-50%), so they keep that offset while sinking. */
+  .viewport:not([class*="theme-"]) .navbar .nav-item:active:not(#zz9):not(#zz8) {
+    transform: translateY(6px) scale(0.98) !important;
+  }
+  .viewport:not([class*="theme-"]) .topbar-avatar-btn:active:not(#zz9):not(#zz8),
+  .viewport:not([class*="theme-"]) .topbar-settings-btn:active:not(#zz9):not(#zz8) {
+    transform: translateY(-50%) translateY(6px) scale(0.98) !important;
+  }
+  .viewport:not([class*="theme-"]) .navbar .nav-item:not(.active):active,
+  .viewport:not([class*="theme-"]) .topbar-avatar-btn:active,
+  .viewport:not([class*="theme-"]) .topbar-settings-btn:active {
+    animation: none;
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,0.45),
+      inset 0 2px 0 rgba(255,255,255,0.25),
+      inset 0 -3px 0 rgba(0,0,0,0.22),
+      inset 0 -65px 0 rgba(0,0,0,0.10),
+      0 2px 0 rgb(96,190,255),
+      0 5px 10px 0 rgba(0,0,0,0.45),
+      0 0 0 0 rgba(64,178,255,0);
+  }
+  .viewport:not([class*="theme-"]) .navbar .nav-item.active:active {
+    box-shadow:
+      inset 0 0 0 3px rgba(255,255,255,0.65),
+      inset 0 3px 0 rgba(255,255,255,0.40),
+      inset 0 -3px 0 rgba(0,0,0,0.18),
+      inset 0 -65px 0 rgba(0,0,0,0.08),
+      0 2px 0 rgba(0,0,0,0.20),
+      0 2px 0 rgb(var(--page-glow)),
+      0 5px 10px 0 rgba(0,0,0,0.45),
+      0 0 0 0 rgba(0,0,0,0);
+  }
+
+  /* Inactive nav items sit as keys at rest too, on the same neutral face the
+     topbar launchers use (they were floating icon + label with no box). The
+     face is skipped on hover/press so the .nav-item:hover gradient shows. */
+  .viewport:not([class*="theme-"]) .navbar .nav-item:not(.active):not(:hover):not(:active) {
+    background: rgba(255,255,255,0.06);
+  }
+  .viewport:not([class*="theme-"]) .navbar .nav-item:not(.active) {
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.30),
+      inset 0 -6px 0 rgba(0,0,0,0.22),
+      inset 0 -65px 0 rgba(0,0,0,0.10),
+      0 8px 0 rgba(255,255,255,0.15),
+      0 14px 18px rgba(0,0,0,0.45);
+  }
+
+  /* Perform keeps its cyan→purple attract pulse and sits on a cyan base.
+     playPulse3d is playPulse with the key's bevel/lip/base layers carried
+     through every frame; the static box-shadow is what body.vr-mode shows
+     (it switches the pulse off). */
+  .viewport:not([class*="theme-"]) .navbar .nav-item[data-page="play"]:not(.active):not(:hover):not(:active) {
+    animation-name: playPulse3d;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.30),
+      inset 0 -6px 0 rgba(0,0,0,0.22),
+      inset 0 -65px 0 rgba(0,0,0,0.10),
+      0 8px 0 rgba(0,224,255,0.55),
+      0 14px 18px rgba(0,0,0,0.45);
+  }
+  @keyframes playPulse3d {
+    0%, 100% {
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.30),
+        inset 0 -6px 0 rgba(0,0,0,0.22),
+        inset 0 -65px 0 rgba(0,0,0,0.10),
+        0 8px 0 rgba(0,224,255,0.55),
+        0 14px 18px rgba(0,0,0,0.45),
+        0 0 0 rgba(0,224,255,0),
+        0 0 0 rgba(168,85,247,0),
+        0 0 0 rgba(0,224,255,0);
+    }
+    50% {
+      box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.30),
+        inset 0 -6px 0 rgba(0,0,0,0.22),
+        inset 0 -65px 0 rgba(0,0,0,0.10),
+        0 8px 0 rgba(0,224,255,0.95),
+        0 14px 18px rgba(0,0,0,0.45),
+        0 0 40px rgba(0,224,255,0.7),
+        0 0 90px rgba(168,85,247,0.4),
+        0 0 140px rgba(0,224,255,0.25);
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -13295,13 +13462,13 @@ function updateStoreCatalogFromBackend(data) {
   items.sort(function(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
 
   var skins = [];
-  var guitars = [{ id: 'Original', label: 'Original', img: 'instruments/guitar.png' }];
-  var drums = [{ id: 'Original', label: 'Original', img: 'instruments/drums.png' }];
+  var guitars = [{ id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.guitar }];
+  var drums = [{ id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.drums }];
   for (var i = 0; i < items.length; i++) {
     var it = items[i];
     if (!it || !it.id) continue;
     var kind = it.kind || 'guitar';
-    var img = it.image || (kind === 'drums' ? 'instruments/drums.png' : 'instruments/guitar.png');
+    var img = skinTileArt(it.id) || it.image || (kind === 'drums' ? SKIN_ORIGINAL_ART.drums : SKIN_ORIGINAL_ART.guitar);
     skins.push({
       id: it.id, kind: kind, name: it.name || it.id, img: img,
       unlock: it.unlock || 'buy', price: it.price || 0, grantLabel: it.grantLabel
@@ -18245,14 +18412,39 @@ var VIBE_STAGES = [
   { id: 'Stadium',   label: 'Stadium',   img: 'spaces/003.jpg' },
   { id: 'Forest',    label: 'Forest',    img: 'spaces/004.jpg' }
 ];
+// Store tile art: one transparent-background render per instrument skin (the tile's own
+// --bg-surface shows behind it), made from the real in-game models
+// (jamseshquest: Tools/Blender/store_tiles/render_store_tiles.py), so each tile shows what the
+// instrument actually looks like. Keyed by the catalog FriendlyId; an id listed here wins over
+// the catalog's DisplayProperties.image, and an id that isn't listed falls back to that image.
+var SKIN_ORIGINAL_ART = {
+  guitar: 'instruments/skins/store/guitar-original.webp',
+  drums:  'instruments/skins/store/drums-original.webp'
+};
+var SKIN_TILE_ART = {
+  'iridescent-guitar':   'instruments/skins/store/guitar-iridescent.webp',
+  'Crystal':             'instruments/skins/store/guitar-crystal.webp',
+  'Crystal Green':       'instruments/skins/store/guitar-crystal-green.webp',
+  'fastfood-guitar':     'instruments/skins/store/guitar-fastfood.webp',
+  'crystal-drums':       'instruments/skins/store/drums-crystal.webp',
+  'goat-gradient-drums': 'instruments/skins/store/drums-goat-gradient.webp',
+  'iridescent-drums':    'instruments/skins/store/drums-iridescent.webp',
+  'Flower':              'instruments/skins/store/drums-flower.webp',
+  'Nautical':            'instruments/skins/store/drums-nautical.webp',
+  'Prehistoric':         'instruments/skins/store/drums-prehistoric.webp',
+  'FastFood':            'instruments/skins/store/drums-fastfood.webp'
+};
+function skinTileArt(id) {
+  return Object.prototype.hasOwnProperty.call(SKIN_TILE_ART, id) ? SKIN_TILE_ART[id] : null;
+}
 // Vibe-picker equip lists. Only the always-free 'Original' is hardcoded; every other skin is
 // appended from the PlayFab catalog by updateStoreCatalogFromBackend (by kind), and only shows
 // once owned (vibeAvailable + ownedItems). ids come straight from the catalog FriendlyIds.
 var VIBE_GUITAR_SKINS = [
-  { id: 'Original', label: 'Original', img: 'instruments/guitar.png' }
+  { id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.guitar }
 ];
 var VIBE_DRUM_SKINS = [
-  { id: 'Original', label: 'Original', img: 'instruments/drums.png' }
+  { id: 'Original', label: 'Original', img: SKIN_ORIGINAL_ART.drums }
 ];
 // Highway picker is hidden until real highway art is mapped (the images below are
 // vault placeholders). Flip this to bring the section, its Vibe-tile slice and its
