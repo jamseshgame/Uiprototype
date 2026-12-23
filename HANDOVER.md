@@ -51,6 +51,7 @@ pushes it via the Vuplex bridge.
 | `updateFriends` | `Array<{ name, oculusId, platformId, avatar, online, playing, accepted:true }>` | Meta friends who **own Jamsesh** (Bandmates ▸ Friends, left column; also the Create Group / Create Space invite pickers). Sent once Meta has answered — `[]` means "none", not "loading". See *Friends page* below. |
 | `updateInvitableFriends` | `Array<{ name, oculusId, platformId, avatar, online }>` | People the player can **invite to download Jamsesh** (Bandmates ▸ Friends, right column). |
 | `appInviteResult` | `{ platformId, ok, error }` | Reply to `inviteFriendToApp`. `ok:false` resets the row and shows an "Invite Not Sent" popup. |
+| `playInviteResult` | `{ platformId, name, ok, error }` | Reply to `invitePlayer`, once per request. `ok:true` changes nothing (the tile already reads "Invited"). `ok:false` (room didn't start / presence or invite call failed) removes that friend's pending "Invited" tile, makes them invitable again and shows an "Invite Not Sent" popup. `platformId` may be `''` — the web then matches on `name`. |
 | `appInvitePanelResult` | `{ ok:false, error }` | Sent only when Quest's invite panel (`openAppInvitePanel`) couldn't open; the web side shows an "Invite List Unavailable" popup. |
 | `friendRequestResult` | `{ platformId, sent }` | Reply to `sendFriendRequest` (Meta follow-request dialog). `sent:false` = cancelled/failed; the button resets. |
 
