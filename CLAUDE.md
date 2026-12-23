@@ -49,6 +49,7 @@ There are no tests, no linter, and no build step for `index.html` / `results.htm
 - **demo/**: Demo-only background images (`meta-store-bg.webp`, `quest-home-bg.webp`)
 - **home_tiles/**: Home grid tile images (7 categories × 5 size variants each)
 - **instruments/**: Instrument icons (`guitar.png`, `drums.png`, `vocals.png`, `keys.png`, `bass.png`)
+- **instruments/skins/store/**: Store tile art, one 1280×992 transparent-background render per instrument skin (`guitar-*.webp`, `drums-*.webp`; the tile's own `--bg-surface` shows behind the instrument), made from the in-game models by `Tools/Blender/store_tiles/render_store_tiles.py` in the game repo. `SKIN_TILE_ART` (catalog FriendlyId → file) and `SKIN_ORIGINAL_ART` in `index.html` point the Store Items tab, My Collection and the Vibe skin rows at them; a listed id wins over the catalog's `DisplayProperties.image`. A new skin needs a render **and** a `SKIN_TILE_ART` entry, otherwise it shows the catalog image.
 - **photos/**: Creator photos (user-captured stock photos)
 - **plates/**: Lobby player plate backgrounds
 - **spaces/**: Space images (`001.jpg`–`025.jpg` + `lobby.png`, `stage.png`, `social.png`)
