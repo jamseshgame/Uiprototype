@@ -158,7 +158,7 @@ the emitter, or the flow moved elsewhere. If one of these features "stopped work
 
 The game pushes these to the UI; if the UI drops the matching `case`, the game's update is ignored:
 
-`updateProfile` · `updateProgression` · `updateXp` · `updatePicks` · `updateOwnedItems` ·
+`updateProfile` · `updateAvatarPortrait` · `updateProgression` · `updateXp` · `updatePicks` · `updateOwnedItems` ·
 `updateFriends` · `updateInvitableFriends` · `appInviteResult` · `appInvitePanelResult` · `friendRequestResult` ·
 `updateGroups` · `updateLobby` · `updateIsHost` · `setInBandspace` ·
 `sessionInProgress` · `setCurrentSpace` · `groupInvite` · `updateSongs` · `hostSetlistUpdated` ·
